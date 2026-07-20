@@ -1,5 +1,5 @@
 import csv
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass
 
 # --- Algorithm Recipe (from Phase 2) -----------------------------------------
@@ -12,6 +12,20 @@ MOOD_WEIGHT = 1.0
 ENERGY_WEIGHT = 1.0
 ACOUSTIC_WEIGHT = 0.5
 ACOUSTIC_THRESHOLD = 0.5
+
+# --- Challenge 1: advanced features (all optional; skipped if pref is None) ---
+# release decade match  -> +1.0  when song decade == favorite_decade
+# mood-tag match        -> +0.5  when detailed mood_tag == favorite_mood_tag
+# language match        -> +0.5  when language == preferred_language
+# popularity preference -> +0.5  when (popularity >= 60) agrees with prefers_popular
+# instrumental pref     -> +0.5  when (instrumentalness >= 0.5) agrees with likes_instrumental
+DECADE_WEIGHT = 1.0
+MOOD_TAG_WEIGHT = 0.5
+LANGUAGE_WEIGHT = 0.5
+POPULARITY_WEIGHT = 0.5
+INSTRUMENTAL_WEIGHT = 0.5
+POPULARITY_THRESHOLD = 60
+INSTRUMENTAL_THRESHOLD = 0.5
 
 
 @dataclass
@@ -27,6 +41,12 @@ class Song:
     valence: float
     danceability: float
     acousticness: float
+    # Challenge 1 advanced features (defaults keep older callers/tests working)
+    popularity: int = 0
+    release_decade: int = 0
+    mood_tag: str = ""
+    language: str = ""
+    instrumentalness: float = 0.0
 
 
 @dataclass
@@ -36,6 +56,12 @@ class UserProfile:
     favorite_mood: str
     target_energy: float
     likes_acoustic: bool
+    # Challenge 1 preferences (None means "don't score this feature")
+    favorite_decade: Optional[int] = None
+    favorite_mood_tag: Optional[str] = None
+    preferred_language: Optional[str] = None
+    prefers_popular: Optional[bool] = None
+    likes_instrumental: Optional[bool] = None
 
 
 def _compute_score(
@@ -47,6 +73,16 @@ def _compute_score(
     fav_mood: str,
     target_energy: float,
     likes_acoustic: bool,
+    popularity: Optional[int] = None,
+    release_decade: Optional[int] = None,
+    mood_tag: Optional[str] = None,
+    language: Optional[str] = None,
+    instrumentalness: Optional[float] = None,
+    favorite_decade: Optional[int] = None,
+    favorite_mood_tag: Optional[str] = None,
+    preferred_language: Optional[str] = None,
+    prefers_popular: Optional[bool] = None,
+    likes_instrumental: Optional[bool] = None,
 ) -> Tuple[float, List[str]]:
     """Shared scoring core: returns (score, reasons) from raw attribute values."""
     score = 0.0
@@ -70,6 +106,29 @@ def _compute_score(
             score += ACOUSTIC_WEIGHT
             reasons.append(f"acoustic preference match (+{ACOUSTIC_WEIGHT})")
 
+    # --- Challenge 1: advanced features ---
+    if favorite_decade is not None and release_decade == favorite_decade:
+        score += DECADE_WEIGHT
+        reasons.append(f"release decade match (+{DECADE_WEIGHT})")
+
+    if favorite_mood_tag is not None and mood_tag == favorite_mood_tag:
+        score += MOOD_TAG_WEIGHT
+        reasons.append(f"mood tag '{mood_tag}' match (+{MOOD_TAG_WEIGHT})")
+
+    if preferred_language is not None and language == preferred_language:
+        score += LANGUAGE_WEIGHT
+        reasons.append(f"language match (+{LANGUAGE_WEIGHT})")
+
+    if prefers_popular is not None and popularity is not None:
+        if (popularity >= POPULARITY_THRESHOLD) == prefers_popular:
+            score += POPULARITY_WEIGHT
+            reasons.append(f"popularity preference match (+{POPULARITY_WEIGHT})")
+
+    if likes_instrumental is not None and instrumentalness is not None:
+        if (instrumentalness >= INSTRUMENTAL_THRESHOLD) == likes_instrumental:
+            score += INSTRUMENTAL_WEIGHT
+            reasons.append(f"instrumental preference match (+{INSTRUMENTAL_WEIGHT})")
+
     return round(score, 2), reasons
 
 
@@ -85,6 +144,14 @@ class Recommender:
             song.genre, song.mood, song.energy, song.acousticness,
             user.favorite_genre, user.favorite_mood,
             user.target_energy, user.likes_acoustic,
+            popularity=song.popularity, release_decade=song.release_decade,
+            mood_tag=song.mood_tag, language=song.language,
+            instrumentalness=song.instrumentalness,
+            favorite_decade=user.favorite_decade,
+            favorite_mood_tag=user.favorite_mood_tag,
+            preferred_language=user.preferred_language,
+            prefers_popular=user.prefers_popular,
+            likes_instrumental=user.likes_instrumental,
         )
 
     def recommend(self, user: UserProfile, k: int = 5) -> List[Song]:
@@ -106,8 +173,11 @@ def load_songs(csv_path: str) -> List[Dict]:
         for row in csv.DictReader(f):
             row["id"] = int(row["id"])
             row["tempo_bpm"] = int(row["tempo_bpm"])
-            for field in ("energy", "valence", "danceability", "acousticness"):
+            for field in ("energy", "valence", "danceability", "acousticness",
+                          "instrumentalness"):
                 row[field] = float(row[field])
+            for field in ("popularity", "release_decade"):
+                row[field] = int(row[field])
             songs.append(row)
     return songs
 
@@ -118,6 +188,14 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
         song["genre"], song["mood"], song["energy"], song["acousticness"],
         user_prefs.get("genre"), user_prefs.get("mood"),
         user_prefs.get("energy"), user_prefs.get("likes_acoustic"),
+        popularity=song.get("popularity"), release_decade=song.get("release_decade"),
+        mood_tag=song.get("mood_tag"), language=song.get("language"),
+        instrumentalness=song.get("instrumentalness"),
+        favorite_decade=user_prefs.get("favorite_decade"),
+        favorite_mood_tag=user_prefs.get("favorite_mood_tag"),
+        preferred_language=user_prefs.get("preferred_language"),
+        prefers_popular=user_prefs.get("prefers_popular"),
+        likes_instrumental=user_prefs.get("likes_instrumental"),
     )
 
 

@@ -17,15 +17,28 @@ except ImportError:  # works with `python main.py` from inside src/
 PROFILES = {
     "High-Energy Pop": {
         "genre": "pop", "mood": "happy", "energy": 0.9, "likes_acoustic": False,
+        # Challenge 1 preferences
+        "favorite_decade": 2020, "favorite_mood_tag": "euphoric",
+        "preferred_language": "english", "prefers_popular": True,
+        "likes_instrumental": False,
     },
     "Chill Lofi": {
         "genre": "lofi", "mood": "chill", "energy": 0.35, "likes_acoustic": True,
+        "favorite_decade": 2020, "favorite_mood_tag": "mellow",
+        "preferred_language": "instrumental", "prefers_popular": False,
+        "likes_instrumental": True,
     },
     "Deep Intense Rock": {
         "genre": "rock", "mood": "intense", "energy": 0.9, "likes_acoustic": False,
+        "favorite_decade": 2010, "favorite_mood_tag": "aggressive",
+        "preferred_language": "english", "prefers_popular": True,
+        "likes_instrumental": False,
     },
     "Adversarial: High-Energy Sad Folk": {
         "genre": "folk", "mood": "sad", "energy": 0.9, "likes_acoustic": True,
+        "favorite_decade": 2010, "favorite_mood_tag": "bittersweet",
+        "preferred_language": "english", "prefers_popular": False,
+        "likes_instrumental": True,
     },
 }
 
