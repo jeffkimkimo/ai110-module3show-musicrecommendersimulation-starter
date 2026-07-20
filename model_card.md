@@ -15,6 +15,13 @@ preferences up front and that a song's fit can be judged from its attributes alo
 This is a **classroom exploration tool**, not a production system — it exists to show
 how raw data becomes a ranked recommendation, not to serve real listeners.
 
+**Non-intended use:** It should not be used to recommend music to real users, to make
+any decision that affects a person, or as evidence that one song is objectively
+"better" than another. It only knows 20 songs and a handful of labels, so it cannot
+represent real musical taste, discover new artists fairly, or handle a user whose
+taste doesn't fit a single genre + mood. Treating its scores as meaningful outside this
+assignment would be misusing it.
+
 ---
 
 ## 3. How the Model Works
@@ -202,12 +209,28 @@ Profile: genre=folk, mood=sad, energy=0.9, likes_acoustic=True
 
 ## 9. Personal Reflection
 
-The biggest thing I learned is that a recommender is really just a scoring rule plus a
-ranking rule, and that the *weights* you pick quietly encode your values — my +2 on
+**Biggest learning moment:** realizing a recommender is really just a scoring rule plus
+a ranking rule, and that the *weights* you pick quietly encode your values — my +2 on
 genre decided that "same genre" matters more than "same mood," and that single choice
-shaped every list. The most interesting discovery was the adversarial sad-folk test:
-watching a low-energy song win a high-energy request showed me how categorical labels
-can override the numbers, which is exactly the kind of subtle bias that would be hard to
-notice at scale. It made me realize that the recommendations in real apps aren't neutral
-— someone chose what to reward, and those choices decide what millions of people never
-get shown.
+shaped every list.
+
+**How AI tools helped, and when I double-checked them:** the AI assistant was fast for
+scaffolding — writing the CSV loader, suggesting the energy-closeness formula, and
+drafting explanations. But I had to verify the parts that carried the actual logic. I
+checked the scoring math by hand against the printed "reasons" (does +2.0 genre + 1.0
+mood + energy actually add up to the score shown?), and I confirmed the ranking with the
+adversarial test rather than trusting that it "looked right." The AI also happily
+suggested weights without questioning whether they matched *my* intuition — that
+judgment stayed mine.
+
+**What surprised me:** how much a handful of `if` statements and one subtraction can
+"feel" like a real recommendation. There's no machine learning here, yet the lists look
+plausible — which is exactly why the hidden bias is dangerous: a simple rule can look
+authoritative while quietly favoring some users over others. Watching a low-energy song
+win a high-energy request (the sad-folk test) showed me how categorical labels override
+the numbers, the kind of subtle bias that would be hard to notice at scale.
+
+**What I'd try next:** add partial credit for related genres and a diversity rule so one
+genre can't dominate the top 5. Mostly, this project made me realize the recommendations
+in real apps aren't neutral — someone chose what to reward, and those choices decide what
+millions of people never get shown.
