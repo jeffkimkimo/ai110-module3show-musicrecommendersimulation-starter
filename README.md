@@ -5,7 +5,7 @@ simple scoring choices can shape what gets recommended. It compares a listener's
 genre, mood, energy, and acoustic preferences against a catalog of 20 songs, then
 ranks the closest matches.
 
-Unlike collaborative systems, it does not use anyone else's listening history. It
+Unlike collaborative-filtering systems, it does not use anyone else's listening history. It
 only looks at the song data in this project, which makes the results easy to trace
 and explain.
 
@@ -62,8 +62,11 @@ Example output:
 ```text
 === High-Energy Pop ===
 1. Sunrise City — Neon Echo  (score: 4.42)
+   Because: genre match (+2.0); mood match (+1.0); energy close to 0.9 (+0.92); acoustic preference match (+0.5)
 2. Gym Hero — Max Pulse  (score: 3.47)
+   Because: genre match (+2.0); energy close to 0.9 (+0.97); acoustic preference match (+0.5)
 3. Rooftop Lights — Indigo Parade  (score: 2.36)
+   Because: mood match (+1.0); energy close to 0.9 (+0.86); acoustic preference match (+0.5)
 ```
 
 ## Limitations
